@@ -7,6 +7,7 @@
 const VIDEOS = {
   doom1: { duration: 36.6, bpm: 120, offset: 0, w: 1080, h: 1920 },   // reel: "Doom replaced everything"
   doom2: { duration: 38.6, bpm: 120, offset: 0, w: 1080, h: 1920 },   // reel: "Tony Stark, twice"
+  doom3: { duration: 43, bpm: 120, offset: 0, w: 1080, h: 1920 },     // reel: "Red Hulks riding dinosaurs"
 };
 const VIDEO = new URLSearchParams(location.search).get('video');
 const PROJECT = { duration: 11, bpm: 120, offset: 0, w: 1920, h: 1080, ...VIDEOS[VIDEO] };

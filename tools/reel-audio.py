@@ -1,5 +1,5 @@
 """Score, sound effects and voice mix for the two Doom reels. Everything but the voice is synthesised here.
-   python3 tools/reel-audio.py   ->  out/doom1.wav, out/doom2.wav   (voice: assets/reels/doom1.wav, doom2.wav)"""
+   python3 tools/reel-audio.py   ->  out/<reel>.wav for every reel, or only the ones named   (voice: assets/reels/<reel>.wav)"""
 import subprocess, numpy as np
 SR = 48000; rng = np.random.default_rng(7)
 tt = lambda d: np.arange(int(d * SR)) / SR
@@ -21,6 +21,11 @@ def crash(d=2): return norm(boom(d) + .8 * norm(band(noise(d), 80, 5000)) * env(
 def whistle(d): return norm(sweep(d, 1700, 380) * (1 + .2 * np.sin(2 * np.pi * 9 * tt(d))) * (.25 + .75 * tt(d) / d))
 def zap(d=.5): return norm(np.sign(sweep(d, 900, 140)) * env(d, .004, 6) * .5 + band(noise(d), 800, 6000) * env(d, .004, 9) * .3)
 def rumble(d): x = norm(band(noise(d), 35, 260)); return x * np.clip(np.minimum(tt(d) / .5, (d - tt(d)) / .15), 0, 1)
+def roar(d=1.1):                                              # a big animal: growling saw, falling, with breath
+    t = tt(d); f = 95 * np.exp(-t * .5) * (1 + .12 * np.sin(2 * np.pi * 27 * t)); x = (np.cumsum(f) / SR) % 1 * 2 - 1
+    return norm((band(x, 60, 1500) + .7 * norm(band(noise(d), 250, 2200))) * np.minimum(1, t / .08) * np.clip((d - t) / .5, 0, 1) * (1 + .5 * np.sin(2 * np.pi * 31 * t)))
+def stomp(): return norm(sweep(.4, 95, 38) * env(.4, .003, 9) + .3 * norm(band(noise(.4), 60, 700)) * env(.4, .002, 16))
+def cheer(d): return norm(band(noise(d), 500, 2600) * (1 + .3 * np.sin(2 * np.pi * 5 * tt(d))) * np.clip(np.minimum(tt(d) / .4, (d - tt(d)) / .6), 0, 1))
 def hz(m): return 440 * 2 ** ((m - 69) / 12)
 
 def score(D, holes, drops):
@@ -67,8 +72,18 @@ REELS = {
    (boom(2), 20.51, .5), (chime([hz(69), hz(74), hz(78), hz(81)]), 20.52, .3), (whoosh(), 21.3, .4), (chime([hz(81), hz(86), hz(90)]), 23.5, .22), (whoosh(.7), 24.95, .45), (whoosh(), 25.75, .35),
    (whistle(.58), 28.85, .17), (crash(1.6), 29.43, .6), (pop(900, .2), 29.72, .4), (whoosh(), 30.5, .35)] + [(pop(800 + 120 * i), 30.97 + i * .22, .28) for i in range(3)]
    + [(norm(band(noise(.4), 900, 9000)) * env(.4, .003, 8), 32.45, .4), (boom(), 32.47, .55), (whoosh(), 33.75, .4), (pop(420, .2), 34.38, .4), (clank(), 35.2, .28), (boom(), 35.22, .4), (pop(700), 36.42, .35), (boom(2), 37.1, .4)]),
+ 'doom3': (43.0, [(30.72, 31.04)], [(4.35, 9.4), (15.85, 20.1), (24.6, 29.4), (29.4, 31.05), (32.3, 36.6)], [
+   (roar(1.3), .12, .55), (boom(), .1, .5), (roar(1.2), 3.0, .4), (whoosh(), 4.15, .4), (pop(500), 5.4, .2), (whoosh(), 5.65, .4), (chime([hz(74), hz(81), hz(86)]), 7.85, .25), (roar(.9), 8.75, .28), (whoosh(), 9.2, .4),
+   (boom(), 9.5, .4), (clank(), 10.78, .4), (clank(), 10.93, .34), (boom(), 10.8, .45), (whoosh(.7), 11.3, .35), (roar(1), 12.4, .45), (crash(1.6), 13.3, .5), (roar(1.6), 13.8, .4), (roar(1.3), 14.7, .3)]
+   + [(stomp(), t, .42) for t in np.concatenate([np.arange(.5, 4.2, .25), np.arange(13.4, 15.8, .125)])]
+   + [(whoosh(), 15.7, .4), (pop(700), 16.05, .3), (pop(420, .2), 17.3, .3), (whoosh(), 18.0, .35), (whoosh(.7), 20.1, .4)] + [(pop(300 + 60 * i, .16), 20.72 + i * .11, .35) for i in range(6)]
+   + [(boom(2), 22.0, .5), (whoosh(), 22.55, .35), (boom(2), 23.92, .75), (clank(), 23.93, .25), (whoosh(), 25.05, .4), (boom(1.2), 27.2, .4)] + [(stomp(), 27.95 + i * .4, .3) for i in range(4)]
+   + [(riser(1.25), 29.75, .4), (crash(2), 31.05, .6), (clank(), 31.08, .3), (whoosh(), 32.15, .4), (cheer(3.6), 33.0, .16), (clank(.5), 35.05, .22), (clank(.6), 37.0, .25), (rumble(1.6), 37.0, .4), (roar(1.2), 38.15, .5),
+   (whoosh(), 38.85, .4), (boom(), 39.1, .55), (boom(), 40.37, .55), (clank(), 41.2, .3), (roar(.9), 41.3, .3), (pop(700), 41.55, .35), (boom(2), 41.6, .35)]),
 }
+import sys
 for name, (D, holes, drops, fx) in REELS.items():
+    if sys.argv[1:] and name not in sys.argv[1:]: continue
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'assets/reels/{name}.wav', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     v = np.frombuffer(raw, np.float32).astype(float); n = int(D * SR); v = np.pad(norm(v), (0, max(0, n - len(v))))[:n]
     v = np.tanh(1.7 * band(v, 75, 15000)) / np.tanh(1.7)          # a little density so it holds on phone speakers

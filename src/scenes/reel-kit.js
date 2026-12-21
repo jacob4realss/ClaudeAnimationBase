@@ -62,6 +62,58 @@ const REEL = (() => {
     flame(x, y, u, { ...flameFeel('neutral', T), ...o, draw });
   }
 
+  // paint fn's flames in another fire: withFire(RED, () => flame(...))
+  const RED = { edge: '#B3202A', mid: '#E8463A', core: '#FFB25E', line: '#2E0A10', aura: '#FF4A2B', ember: '#FFC27A', smoke: '#A08A88' };
+  function withFire(F, fn) { const keep = { ...GREEN }; Object.assign(GREEN, F); try { fn(); } finally { Object.assign(GREEN, keep); } }
+  const smooth = (u, pts) => { const C = [...pts, pts[0], pts[1], pts[2]], out = []; for (let i = 1; i < C.length - 2; i++) for (let j = 0; j < 4; j++) { const k = j / 4, [a, b, c, d] = [C[i - 1], C[i], C[i + 1], C[i + 2]]; out.push([0, 1].map(q => u * .5 * (2 * b[q] + (c[q] - a[q]) * k + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * k * k + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * k * k * k))); } return out; };
+  // Red Hulk: a wide red flame in spiked iron. o.armor 0..1: the plates slam on. o.crown: the Red King.
+  function hulk(x, y, u, o = {}) {
+    const ar = o.armor ?? 1, off = 1 - ar, IR = '#4A4F5C';
+    const draw = (u, sw) => {
+      inkLine(P(u, [[-3.1, -6.3], [-.7, -5.2]]), sw * 2.4, INK, 'ink', 0); inkLine(P(u, [[3.1, -6.3], [.7, -5.2]]), sw * 2.4, INK, 'ink', 0);
+      if (ar > .02) {
+        push(); translate(0, off * 9 * u); paint(P(u, [[-4.7, -2.3], [0, -1.7], [4.7, -2.3], [4.1, -.7], [2.6, .2], [-2.6, .2], [-4.1, -.7]]), { wash: IR, ink: INK, sw }); paint(ellPts(0, -.85 * u, .8 * u, .7 * u, 14), { wash: '#E8B84A', ink: INK, sw: sw * .7 }); pop();
+        for (const s of [-1, 1]) { push(); translate(s * off * 10 * u, -off * 4 * u); for (const [a, b] of [[4.3, -6.6], [5.7, -5.6]]) paint(P(u, [[s * (a - .6), b + .6], [s * (a + .7), b - 1.9], [s * (a + .8), b + .8]]), { wash: '#E9E2D0', ink: INK, sw: sw * .7 }); paint(ellPts(s * 4.8 * u, -4.7 * u, 1.75 * u, 1.45 * u, 16), { wash: IR, ink: INK, sw }); pop(); }
+      }
+      if (o.crown) { push(); translate(0, -7.1 * u); paint(P(u, [[-3.3, .5], [-3.7, -2.1], [-1.9, -.9], [0, -2.9], [1.9, -.9], [3.7, -2.1], [3.3, .5]]), { wash: '#E8B84A', ink: INK, sw }); for (const a of [-1.9, 0, 1.9]) paint(ellPts(a * u, -.25 * u, .38 * u, .38 * u, 10), { wash: '#C9303C', ink: INK, sw: sw * .5 }); pop(); }
+    };
+    const back = o.crown && ((u, sw) => paint(P(u, [[-4.2, -7], [-7, .3], [7, .3], [4.2, -7]]), { wash: '#6E1622', ink: INK, sw }));
+    withFire(RED, () => flame(x, y, u, { eyes: 'normal', mouth: 'teeth', aL: .5, aR: .5, ...o, back, draw: join(draw, o.draw), heat: { h: 1.1, w: 1.18, flick: 1.5, aura: 1.2, sparks: 5, ...o.heat } }));
+  }
+  // T-Rex in side view facing right, feet at y. o.run: stride phase, o.jaw 0..1, o.rider(u): drawn on its back, o.dark: far away
+  function dino(x, y, s, o = {}) {
+    const ph = (o.run ?? 0) * TAU, bob = o.run != null ? Math.abs(Math.sin(ph)) * .55 : .1 * wob(T, .6), d = o.dark || 0, c = k => mixCol(k, '#2A1230', d), R = c('#C93A34'), RD = c('#8E2230'), BEL = c('#F2A56B'), jaw = o.jaw || 0, sw = clamp(s / 26, .7, 2.4), k = o.id || 0;
+    boilSeed('dino' + k); push(); translate(x, y); if (o.flip) scale(-1, 1); paint(ellPts(0, .1 * s, 4.6 * s, .55 * s, 20), { wash: '#0A2A1E', washOp: 110, ink: null });
+    const leg = (q, col, lx) => { const f = Math.sin(q) * 1.5, l = Math.max(0, Math.cos(q)) * 1.5, run = o.run != null ? 1 : 0, fx = lx + f * run, fy = -.3 - l * run, kx = lx + .9 + f * .4 * run, ky = -2.2 - l * .5 * run; paint(ribbon([[lx * s, -4.4 * s - bob * s], [kx * s, ky * s], [fx * s, fy * s]], 2.1 * s, .85 * s), { wash: col, ink: INK, sw }); paint(P(s, [[fx - .6, fy - .5], [fx + 1.1, fy - .35], [fx + 1.6, fy + .3], [fx - .6, fy + .35]]), { wash: col, ink: INK, sw }); };
+    leg(ph + Math.PI, RD, -.9);
+    push(); translate(0, -bob * s); const wag = wob(T, 1.2, k * .3) * .6;
+    paint(ribbon([[-1.6 * s, -4.6 * s], [-4.6 * s, -5 * s], [-7.2 * s, (-5.6 - wag) * s], [-9 * s, (-6.8 - wag * 1.6) * s]], 3 * s, .25 * s), { wash: R, ink: INK, sw });
+    for (let i = 0; i < 6; i++) { const [a, b] = [[-5.2, -5.7], [-3.8, -6], [-2.4, -6.5], [-1, -6.9], [1.9, -8.2], [2.7, -9.3]][i]; paint(P(s, [[a - .6, b + .8], [a - .35, b - .8], [a + .6, b + .7]]), { wash: BEL, ink: INK, sw: sw * .7 }); }
+    paint(smooth(s, [[-2.9, -4.4], [-2.2, -6], [0, -6.6], [1.7, -7.4], [2.7, -9.2], [4.6, -9], [4.4, -6.9], [3.4, -4.6], [1.4, -2.9], [-1.4, -2.8]]), { wash: R, ink: INK, sw });
+    paint(smooth(s, [[3.9, -7.4], [3.2, -4.9], [1.4, -3.3], [-.4, -3.1], [1.4, -4.2], [2.9, -5.8]]), { wash: BEL, ink: null });
+    if (o.rider) o.rider(s);
+    paint(ribbon([[2.7 * s, -5.6 * s], [3.8 * s, (-4.9 + .2 * Math.sin(ph)) * s], [4.4 * s, -5.3 * s]], .6 * s, .3 * s), { wash: R, ink: INK, sw: sw * .8 });
+    // head: lower jaw swings from the hinge, then skull, teeth, eye
+    push(); translate(3.3 * s, -8.7 * s); rotate(-jaw * .22); push(); rotate(.06 + jaw * .62); paint(smooth(s, [[-.4, -.2], [2.2, 0], [4.7, .1], [4.6, .8], [2.4, 1.3], [0, 1.2]]), { wash: RD, ink: INK, sw }); if (jaw > .2) { paint(smooth(s, [[.8, .05], [2.4, -.25], [3.9, .15], [2.4, .5]]), { wash: '#F08A8A', ink: null }); for (let i = 0; i < 5; i++) paint(P(s, [[1.6 + i * .62, .15], [1.85 + i * .62, -.6], [2.1 + i * .62, .15]]), { wash: '#FFF5E2', ink: INK, sw: sw * .4 }); } pop();
+    for (let i = 0; i < 6; i++) paint(P(s, [[1.3 + i * .62, -.2], [1.58 + i * .62, .62], [1.86 + i * .62, -.2]]), { wash: '#FFF5E2', ink: INK, sw: sw * .4 });
+    paint(smooth(s, [[-1.2, .3], [-1.2, -1.5], [.4, -2.5], [1.8, -2.1], [3.6, -1.9], [5.3, -1.5], [5.6, -.5], [5, .05], [2.4, -.05], [.6, .2]]), { wash: R, ink: INK, sw });
+    paint(P(s, [[.4, -1.75], [1.9, -1.35], [1.5, -.8], [.7, -.95]]), { wash: '#FFE08A', ink: INK, sw: sw * .7 }); paint(ellPts(1.25 * s, -1.2 * s, .16 * s, .28 * s, 8), { wash: INK, ink: null }); inkLine(P(s, [[.1, -2.05], [2.1, -1.5]]), sw * 1.8, INK, 'ink', 0); paint(ellPts(4.9 * s, -1.15 * s, .17 * s, .13 * s, 8), { wash: INK, ink: null }); pop();
+    pop(); leg(ph, R, .1); pop();
+  }
+  // Steve as a gladiator: bronze crested helmet, leather straps, round shield, short sword. o.black: silhouette
+  function gladiator(x, y, u, o = {}) {
+    const k = o.black || 0, c = q => mixCol(q, '#090D16', k), F = { edge: c(GREEN.edge), mid: c(GREEN.mid), core: c(GREEN.core), line: INK, ember: c(GREEN.ember) };
+    const draw = (u, sw) => {
+      const fan = []; for (let i = 0; i <= 18; i++) { const a = Math.PI * (1.04 - 1.08 * i / 18), r = i % 2 ? 1 : .9; fan.push([5.6 * r * Math.cos(a), -6.6 - 6 * r * Math.sin(a)]); }
+      paint(P(u, [...fan, [3, -7], [-3, -7]]), { wash: c('#C9414B'), ink: INK, sw }); if (k < .5) for (let i = 1; i < 9; i++) { const a = Math.PI * i / 9; inkLine(P(u, [[3.6 * Math.cos(a), -6.6 - 3.6 * Math.sin(a)], [4.8 * Math.cos(a), -6.6 - 5.1 * Math.sin(a)]]), sw * .8, '#7A1420', 'ink', 0); }
+      paint(P(u, [[-4.8, -3], [-4.9, -6.4], [-3.4, -8.6], [0, -9.3], [3.4, -8.6], [4.9, -6.4], [4.8, -3], [3.5, -3.4], [3.4, -6], [1, -6.5], [0, -5.4], [-1, -6.5], [-3.4, -6], [-3.5, -3.4]]), { wash: c('#C98B3C'), ink: INK, sw });
+      paint(P(u, [[-4.4, -2.6], [-3.2, -2.9], [3.6, -.3], [2.6, .1]]), { wash: c('#7A4B2C'), ink: INK, sw: sw * .7 });
+      if (k > .5) for (const s of [-1, 1]) paint(ellPts(s * 1.8 * u, -4.5 * u, .5 * u, .32 * u, 10), { wash: '#FFF9EA', ink: null });
+    };
+    const sword = (u, sw) => { paint(P(u, [[-.35, -.5], [-.45, -5], [0, -6.2], [.45, -5], [.35, -.5]]), { wash: c('#DDE6EA'), ink: INK, sw: sw * .7 }); paint(rectPts(-1.1 * u, -.8 * u, 2.2 * u, .5 * u), { wash: c('#E8B84A'), ink: INK, sw: sw * .6 }); };
+    withFire(F, () => flame(x, y, u, { ...flameFeel('determined', T, { emote: null }), ...o, draw, armL: (u, sw) => k > .5 ? paint(ellPts(0, 0, 2.6 * u, 2.6 * u, 20), { wash: '#090D16', ink: INK, sw }) : shield(u, sw), armR: sword }));
+  }
+
   // ---------- sets ----------
   function space(t, cols = [NIGHT, '#1A2A55', '#123F3C'], dim = 0) {
     boilSeed('space'); const c = k => mixCol(cols[k], '#04060C', dim);
@@ -144,5 +196,5 @@ const REEL = (() => {
     let x = W / 2 - tot() / 2; const pop = .82 + clamp((t - G[i][0][1] + .03) * 7) * .5;
     G[i].forEach((w, j) => { const on = t >= w[1] - .02 && (j + 1 === G[i].length || t < G[i][j + 1][1] - .02); letter(txt[j], x + ws[j] / 2, 1490 + (on ? -6 : 0), size, on ? '#8CFF7A' : '#FFF9EA', { screen: true, ink: false, stroke: '#07140F', strokeW: .3, pop, rot: -.015 }); x += ws[j] + gap(); });
   }
-  return { P, INK, goatee, doom, tony, thor, steve, reed, hammer, shield, space, ground, earth, battleworld, throne, ship, puff, burst, fireWipe, wiped, captions };
+  return { P, INK, RED, withFire, hulk, dino, gladiator, smooth, goatee, doom, tony, thor, steve, reed, hammer, shield, space, ground, earth, battleworld, throne, ship, puff, burst, fireWipe, wiped, captions };
 })();
