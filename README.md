@@ -34,6 +34,7 @@ On Linux, `render.mjs` starts Chrome with `--no-sandbox` (Ubuntu 23.10+ blocks C
 | [ANIMATION_GUIDE.md](ANIMATION_GUIDE.md) | The rules, the workflow and the full API. Read it first. |
 | [src/clawd.js](src/clawd.js) | Clawd: views, emotions, eyes, mouths, hats, emotes, dances |
 | [src/flame.js](src/flame.js) | The green flame: takes the same emotions and moves as Clawd, plus powers, an aura and eight art styles. Sheets: [docs/flame/](docs/flame/), `?loop=flame_emotions1`, `flame_emotions2`, `flame_moves`, `flame_powers`, `flame_hats`, `flame_looks` |
+| [src/scenes/doom1.js](src/scenes/doom1.js), [doom2.js](src/scenes/doom2.js) | Two vertical 1080×1920 reels. Preview: `studio.html?video=doom1`. Render: `python3 tools/reel-audio.py`, then `node render.mjs --video=doom1 --clip --audio=out/doom1.wav --out=out/doom1.mp4`. Shared cast, sets and captions: [reel-kit.js](src/scenes/reel-kit.js) |
 | [src/core.js](src/core.js) | Painting, timing, motion helpers, camera, light, paper |
 | [src/timeline.js](src/timeline.js) | Shots, loops and the brush-wipe transition |
 | [src/config.js](src/config.js) | Length and tempo |

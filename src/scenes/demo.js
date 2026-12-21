@@ -159,5 +159,5 @@
     }
   }
 
-  shots([[0, shotFall], [4.4, shotReturn]]);
+  if (!VIDEO) shots([[0, shotFall], [4.4, shotReturn]]);
 })();

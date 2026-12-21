@@ -129,6 +129,7 @@ function flame(x, y, u, o = {}) {
     if (K.border) { const B = flameShape(u, H0, lean, 1, 0, o.heart); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; paint(B.map(([p, q]) => [p + Math.cos(a) * .75 * u, q + Math.sin(a) * .75 * u]), { wash: K.border, ink: null }); } }
     else { push(); translate(0, .7 * u); scale(1.2, 1.14); paint(flameShape(u, H0, lean, 1, -.35, o.heart), { wash: GREEN.aura, washOp: K.soft ? 45 : 60 * Math.min(1.3, A), ink: null }); pop(); }
   }
+  if (o.back) { rs('back'); o.back(u, sw); }   // things worn behind the body: capes, hoods
   const arm = ([d, which, , low]) => {   // low: the side view's near arm hangs on the hip, clear of the face
     rs('arm' + which);
     const a = (which === 'L' ? o.aL : o.aR) ?? .2, hook = which === 'L' ? o.armL : o.armR, s = low ? 1 : Math.sign(d);
