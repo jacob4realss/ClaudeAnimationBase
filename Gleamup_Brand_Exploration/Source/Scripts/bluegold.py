@@ -45,6 +45,8 @@ K4=list(V); DIRS.clear(); DIRS.update(sweep='05_Sweep',facade='06_Facade',drop='
 import comp; comp.SL.update({k:v[3:].lower() for k,v in DIRS.items()}); SL=comp.SL
 NM=dict(sweep='Sweep',facade='Facade',drop='Clear Drop',light='First Light')
 # colours: symbol blue, accent, letters
+OPT={k:dict(w1=w,n=n+5,bg2=g,floor=f,van=v) for n,(k,w,g,f,v) in enumerate([('sweep',900,'#DCE5F1','#C3D0E2','#14305C'),('facade',980,'#D6E4FB','#BCD1F4',W_),('drop',900,'#CFE0F5','#B4CDEA','#0C2350'),('light',980,'#EDE4CF','#DDD0B2',W_)])}
+HV=lambda k:'horizontal' if 'horizontal' in V[k] else 'primary'
 PA={'sweep':dict(color=('#0B2347','#C4962F','#0B2347'),reversed=(W_,'#D9AE4C',W_)),
  'facade':dict(color=('#1D56CF','#E0A62A','#0C1F45'),reversed=(W_,'#F0BC45',W_)),
  'drop':dict(color=('#0F2F6B','#2F86E0','#0F2F6B'),reversed=('#DDBB6C',W_,'#DDBB6C')),
@@ -80,13 +82,13 @@ def wrap(s,x,y,sz,f,mx,lead=1.45,**a):
     return o+tx(l,x,y,sz,f,**a)
 dark=lambda k:PA[k]['color'][2]
 def p1(k):
-    w={'sweep':900,'facade':980,'drop':900,'light':980}[k]
+    w=OPT[k]['w1']
     return svg(1600,900,logo(k,'primary','color',800,450,w=w,ax=.5,ay=.5),GR[k][0])
 def p2(k):
     a,b,c=GR[k]; D_=dark(k); o=R(0,0,1600,900,a)+R(800,0,800,900,b)
-    o+=logo(k,'symbol','color',64,64,h=250)+tx(NM[k],64,420,40,D_,wght=560)+tx(IDEA[k][0],64,474,26,D_)+wrap(IDEA[k][1],64,512,20,D_,560)
-    o+=logo(k,'primary','reversed',1200,300,w=520,ax=.5,ay=.5)
-    o+=R(800,600,400,300,W_)+R(1200,600,400,300,'#000000')+logo(k,'primary','black',1000,750,w=250,ax=.5,ay=.5)+logo(k,'primary','white',1400,750,w=250,ax=.5,ay=.5)
+    o+=logo(k,'symbol','color',64,64,h=250)+tx(NM[k],64,420,40,D_,wght=560)+tx(IDEA[k][0],64,474,26,D_)+wrap(IDEA[k][1],64,512,20,D_,640)
+    o+=logo(k,HV(k),'reversed',1200,300,w=520,ax=.5,ay=.5)
+    o+=R(800,600,400,300,W_)+R(1200,600,400,300,'#000000')+logo(k,HV(k),'black',1000,750,w=250,ax=.5,ay=.5)+logo(k,HV(k),'white',1400,750,w=250,ax=.5,ay=.5)
     x=64
     for w in (180,120,80): o+=logo(k,'small','color',x,800,w=w,ay=.5); x+=w+44
     for h in (48,32,20): o+=logo(k,'symbol_small','color',x,800,h=h,ay=.5); x+=h+32
@@ -94,23 +96,24 @@ def p2(k):
 def bottle(k,x,y,s):
     return f'<g transform="translate({x} {y}) scale({s})">'+R(-46,150,92,86,b_:=dark(k))+P_('M-52 244H52V276C52 312 140 322 140 396V850H-140V396C-140 322 -52 312 -52 276Z',W_)+R(-140,440,280,330,GR[k][1])+logo(k,'symbol','reversed',0,570,h=130,ax=.5,ay=.5)+logo(k,'small','reversed',0,712,w=170,ax=.5,ay=.5)+'</g>'
 def p3(k):
-    a,b,c=GR[k]; D_=dark(k); g2={'sweep':'#DCE5F1','facade':'#D6E4FB','drop':'#CFE0F5','light':'#EDE4CF'}[k]
-    fl={'sweep':'#C3D0E2','facade':'#BCD1F4','drop':'#B4CDEA','light':'#DDD0B2'}[k]
-    if k in('sweep','drop'): bc,tg,vg=('#14305C' if k=='sweep' else b),'#0A1526','reversed'
+    a,b,c=GR[k]; D_=dark(k); g2=OPT[k]['bg2']
+    fl=OPT[k]['floor']
+    if OPT[k]['van']!=W_: bc,tg,vg=OPT[k]['van'],'#0A1526','reversed'
     else: bc,tg,vg=W_,D_,'color'
-    v=van(bc,'#A9C4E6' if vg=='reversed' else '#0C1F45',tg,'#8da0bb' if vg=='reversed' else '#c9d3e2',fl)+logo(k,'primary',vg,590,475,w=720,ax=.5,ay=.5)
+    v=van(bc,'#A9C4E6' if vg=='reversed' else '#0C1F45',tg,'#8da0bb' if vg=='reversed' else '#c9d3e2',fl)+logo(k,HV(k),vg,590,475,w=720,ax=.5,ay=.5)
     o=R(0,0,1600,900,g2)+f'<svg x="0" y="0" width="960" height="900" viewBox="70 -150 1490 1397">{R(0,-200,1700,1000,g2)}{R(0,778,1700,600,fl)}{v}</svg>'
-    pc=b if k!='facade' else '#0C1F45'
+    pc=OPT[k].get('polo') or (b if k!='facade' else '#0C1F45')
     o+=f'<svg x="968" y="0" width="632" height="446" viewBox="300 60 1000 706" preserveAspectRatio="xMidYMid slice">{R(300,0,1000,900,W_)}{tee(pc,"#ffffff33",pc,polo="#08162F")}{logo(k,"small","reversed",942,330,w=182,ax=.5,ay=.5)}</svg>'
-    o+=R(968,454,632,446,a if a!=W_ else '#F1F4F8')+R(1010,484,300,182,W_)+logo(k,'primary','color',1160,575,w=180,ax=.5,ay=.5)+R(1010,686,300,182,b)+logo(k,'symbol','reversed',1034,710,h=44)+tx('Name Surname',1034,824,12,W_,wght=600)+tx('Role',1034,842,12,W_)+tx('000 000 0000',1178,824,12,W_)+tx('name@website',1178,842,12,W_)
+    o+=R(968,454,632,446,a if a!=W_ else '#F1F4F8')+R(1010,484,300,182,W_)+logo(k,HV(k),'color',1160,575,w=180,ax=.5,ay=.5)+R(1010,686,300,182,b)+logo(k,'symbol','reversed',1034,710,h=44)+tx('Name Surname',1034,824,12,W_,wght=600)+tx('Role',1034,842,12,W_)+tx('000 000 0000',1178,824,12,W_)+tx('name@website',1178,842,12,W_)
     o+=bottle(k,1476,440,.47)+R(960,0,8,900,W_)+R(960,446,640,8,W_)
     return svg(1600,900,o)
 def four():
     o=''
-    for i,k in enumerate(K4): x,y=i%2*800,i//2*450; cw=('color','reversed','reversed','color')[i]; o+=R(x,y,800,450,GR[k][cw=='reversed'])+logo(k,'primary',cw,x+400,y+225,w=470,ax=.5,ay=.5)+tx('0%d  %s'%(i+5,NM[k]),x+32,y+418,16,W_ if cw=='reversed' else dark(k))
+    for i,k in enumerate(K4): x,y=i%2*800,i//2*450; cw=('color','reversed','reversed','color')[i]; o+=R(x,y,800,450,GR[k][cw=='reversed'])+logo(k,'primary',cw,x+400,y+225,w=OPT[k].get('w4',470),ax=.5,ay=.5)+tx('%02d  %s'%(OPT[k]['n'],NM[k]),x+32,y+418,16,W_ if cw=='reversed' else dark(k))
     return svg(1600,900,o)
 def boards():
     pg=[('four',four())]+[(f'{k}_{n}',f(k)) for k in K4 for n,f in((1,p1),(2,p2),(3,p3))]; D_=pymupdf.open()
     for n,s in pg: open(f'{S}/x/bg_{n}.svg','w').write(s); D_.insert_pdf(pymupdf.open(stream=cairosvg.svg2pdf(bytestring=s.encode()),filetype='pdf'))
-    D_.set_metadata({'title':'Gleamup blue and gold exploration','author':'Gleamup'}); D_.save(Q+'/Gleamup_Blue_Gold_Presentation.pdf',garbage=4,deflate=True)
+    D_.set_metadata({'title':'Gleamup blue and gold exploration','author':'Gleamup'}); D_.save(Q+'/'+PDF,garbage=4,deflate=True)
+PDF='Gleamup_Blue_Gold_Presentation.pdf'
 if __name__=='__main__': export(); boards()
