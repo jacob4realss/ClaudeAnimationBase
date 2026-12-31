@@ -1,0 +1,4 @@
+// flags any text in the manual that leaves its page, hits the footer or is clipped
+import {createRequire} from 'module'; const {chromium}=createRequire('/opt/node-tools/node_modules/')('playwright');
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:1600,height:900}}); await p.goto('file://'+process.argv[2]); await p.evaluate(()=>document.fonts.ready);
+console.log(JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.p')].flatMap(s=>{const r=s.getBoundingClientRect(),o=[],w=document.createTreeWalker(s,4);while(w.nextNode()){const n=w.currentNode;if(!n.data.trim()||n.parentElement.closest('.f'))continue;const g=document.createRange();g.selectNodeContents(n);const q=g.getBoundingClientRect(),L=n.parentElement.closest('.L');if(q.bottom-r.top>845||q.right-r.left>1540||(L&&q.right-r.left>470))o.push([s.id,n.data.slice(0,30),q.right|0,(q.bottom-r.top)|0])}return o})))); await b.close();

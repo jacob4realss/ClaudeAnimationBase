@@ -1,0 +1,77 @@
+{
+  "ink": {
+    "name": "Ink Black",
+    "hex": "#151716",
+    "rgb": [
+      21,
+      23,
+      22
+    ],
+    "cmyk_starting_point": [
+      17,
+      5,
+      13,
+      100
+    ]
+  },
+  "white": {
+    "name": "Warm White",
+    "hex": "#F6F5F0",
+    "rgb": [
+      246,
+      245,
+      240
+    ],
+    "cmyk_starting_point": [
+      0,
+      0,
+      3,
+      4
+    ]
+  },
+  "sage": {
+    "name": "Muted Sage",
+    "hex": "#A8B9A3",
+    "rgb": [
+      168,
+      185,
+      163
+    ],
+    "cmyk_starting_point": [
+      25,
+      7,
+      31,
+      15
+    ]
+  },
+  "deep-sage": {
+    "name": "Deep Sage",
+    "hex": "#4A5746",
+    "rgb": [
+      74,
+      87,
+      70
+    ],
+    "cmyk_starting_point": [
+      26,
+      5,
+      37,
+      73
+    ]
+  },
+  "stone": {
+    "name": "Stone",
+    "hex": "#DEDCD2",
+    "rgb": [
+      222,
+      220,
+      210
+    ],
+    "cmyk_starting_point": [
+      0,
+      0,
+      6,
+      15
+    ]
+  }
+}

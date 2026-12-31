@@ -35,10 +35,13 @@ def pages(k):
         o.append(f'<div class="p"><div class="a" style="inset:0;display:grid;place-items:center;background:#ecece8">{m.replace("1440","1360").replace(chr(34)+"900"+chr(34),chr(34)+"850"+chr(34),1) if 0 else ""}</div><div class="a" style="left:0;top:0">{m}</div><div class="a" style="left:1464px;top:48px;width:116px;font-size:16px;line-height:1.4">{cap}</div></div>')
     return o
 H=lambda b:f'<!doctype html><meta charset="utf-8"><title>Gleamup brand presentation</title><style>{CSS}</style>{b}'
+if __name__!="__main__": DIRS_={}
+else: DIRS_=DIRS
 allp=[]
-for k in DIRS:
+for k in DIRS_:
     p=pages(k); allp+=p; open(f'{TMP}/g_{k}.html','w').write(H(''.join(p)))
-def bimg(f): return sz(open(f'{TMP}/{f}.svg').read()).replace('<svg ','<svg width="900" height="900" ',1)
-front=[f'<div class="p"><div class="a" style="left:0;top:0">{bimg("four")}</div><div class="a" style="left:964px;top:48px;font-size:17px">Gleamup</div><div class="a" style="left:964px;bottom:64px;width:560px"><h1>Four brand identity directions</h1></div></div>',
-       f'<div class="p"><div class="a" style="left:0;top:0">{bimg("mono")}</div><div class="a" style="left:964px;top:48px;font-size:17px">Gleamup</div><div class="a" style="left:964px;bottom:64px;width:560px"><h1>The same four, without colour</h1></div></div>']
-open(TMP+'/g_all.html','w').write(H(''.join(front+allp)))
+if __name__=="__main__":
+    def bimg(f): return sz(open(f'{TMP}/{f}.svg').read()).replace('<svg ','<svg width="900" height="900" ',1)
+    front=[f'<div class="p"><div class="a" style="left:0;top:0">{bimg("four")}</div><div class="a" style="left:964px;top:48px;font-size:17px">Gleamup</div><div class="a" style="left:964px;bottom:64px;width:560px"><h1>Four brand identity directions</h1></div></div>',
+           f'<div class="p"><div class="a" style="left:0;top:0">{bimg("mono")}</div><div class="a" style="left:964px;top:48px;font-size:17px">Gleamup</div><div class="a" style="left:964px;bottom:64px;width:560px"><h1>The same four, without colour</h1></div></div>']
+    open(TMP+'/g_all.html','w').write(H(''.join(front+allp)))
