@@ -1,0 +1,2 @@
+import {createRequire} from 'module'; const {chromium}=createRequire(import.meta.url)('playwright'); const a=process.argv.slice(2); const b=await chromium.launch();
+await Promise.all(Array.from({length:a.length/2},async(_,i)=>{const p=await b.newPage(); await p.goto('file://'+a[2*i]); await p.evaluate(()=>document.fonts.ready); await p.pdf({path:a[2*i+1],width:'1600px',height:'900px',printBackground:true}); await p.close();})); await b.close();
